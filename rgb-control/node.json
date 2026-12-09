@@ -1,0 +1,9 @@
+{
+  "id": "rgb-control",
+  "label": "RGB",
+  "collectorFn": "getStatus",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 20000,
+  "defaultSize": { "w": 4, "h": 5 }
+}

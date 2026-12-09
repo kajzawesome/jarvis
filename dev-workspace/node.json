@@ -1,0 +1,9 @@
+{
+  "id": "dev-workspace",
+  "label": "DEV WORKSPACE",
+  "collectorFn": "getStatus",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 15000,
+  "defaultSize": { "w": 5, "h": 6 }
+}

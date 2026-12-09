@@ -1,0 +1,9 @@
+{
+  "id": "desktop-links",
+  "label": "LINKS",
+  "collectorFn": "getLinks",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 0,
+  "defaultSize": { "w": 4, "h": 4 }
+}

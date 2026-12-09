@@ -1,0 +1,9 @@
+{
+  "id": "system-health",
+  "label": "SYSTEM HEALTH",
+  "collectorFn": "getHealth",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 60000,
+  "defaultSize": { "w": 4, "h": 6 }
+}

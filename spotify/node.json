@@ -1,0 +1,9 @@
+{
+  "id": "spotify",
+  "label": "SPOTIFY",
+  "collectorFn": "getNowPlaying",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 10000,
+  "defaultSize": { "w": 4, "h": 4 }
+}

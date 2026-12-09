@@ -1,0 +1,9 @@
+{
+  "id": "tech-news",
+  "label": "TECH NEWS",
+  "collectorFn": "getStories",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 600000,
+  "defaultSize": { "w": 4, "h": 6 }
+}

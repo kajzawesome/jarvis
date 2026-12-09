@@ -1,0 +1,9 @@
+{
+  "id": "github-activity",
+  "label": "GITHUB",
+  "collectorFn": "getActivity",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 120000,
+  "defaultSize": { "w": 4, "h": 7 }
+}

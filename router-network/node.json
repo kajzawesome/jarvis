@@ -1,0 +1,9 @@
+{
+  "id": "router-network",
+  "label": "ROUTER",
+  "collectorFn": "getStatus",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 30000,
+  "defaultSize": { "w": 4, "h": 4 }
+}

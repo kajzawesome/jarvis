@@ -1,0 +1,9 @@
+{
+  "id": "pomodoro",
+  "label": "FOCUS TIMER",
+  "collectorFn": "getState",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 1000,
+  "defaultSize": { "w": 3, "h": 4 }
+}

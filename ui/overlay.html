@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Jarvis</title>
+    <link rel="stylesheet" href="hud.css" />
+    <link rel="stylesheet" href="overlay.css" />
+  </head>
+  <body>
+    <div class="hud" id="hud">
+      <div class="orb-wrap">
+        <canvas id="orb" width="240" height="240"></canvas>
+      </div>
+      <div class="state" id="state">STANDING BY</div>
+      <div class="detail" id="detail"></div>
+      <div class="heard" id="heard"></div>
+      <div class="reply" id="reply"></div>
+      <form class="ask" id="ask">
+        <span class="caret">&gt;</span>
+        <input id="input" type="text" autocomplete="off" spellcheck="false" placeholder="Ask Jarvis or give a command…" />
+      </form>
+      <div class="toasts" id="toasts"></div>
+    </div>
+    <script src="theme.js"></script>
+    <script src="bridge.js"></script>
+    <script src="overlay.js"></script>
+  </body>
+</html>

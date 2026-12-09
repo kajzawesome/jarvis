@@ -1,0 +1,9 @@
+{
+  "id": "example-node",
+  "label": "EXAMPLE",
+  "collectorFn": "getData",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 5000,
+  "defaultSize": { "w": 3, "h": 3 }
+}

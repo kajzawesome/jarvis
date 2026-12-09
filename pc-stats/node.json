@@ -1,0 +1,9 @@
+{
+  "id": "pc-stats",
+  "label": "PC STATS",
+  "collectorFn": "getStats",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 8000,
+  "defaultSize": { "w": 4, "h": 4 }
+}

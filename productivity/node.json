@@ -1,0 +1,9 @@
+{
+  "id": "productivity",
+  "label": "PRODUCTIVITY",
+  "collectorFn": "getData",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 15000,
+  "defaultSize": { "w": 4, "h": 7 }
+}

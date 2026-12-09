@@ -1,0 +1,9 @@
+{
+  "id": "todo",
+  "label": "TO DO",
+  "collectorFn": "getTasks",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 15000,
+  "defaultSize": { "w": 4, "h": 6 }
+}

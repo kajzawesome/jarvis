@@ -1,0 +1,9 @@
+{
+  "id": "quick-capture",
+  "label": "QUICK CAPTURE",
+  "collectorFn": "getStatus",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 30000,
+  "defaultSize": { "w": 3, "h": 2 }
+}

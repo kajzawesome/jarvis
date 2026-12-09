@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Jarvis Settings</title>
+  <link rel="stylesheet" href="hud.css" />
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body class="settings-page">
+  <header class="s-head">
+    <h1>J.A.R.V.I.S. <span>SETTINGS</span></h1>
+    <div class="s-voice-state" id="voice-state">-</div>
+  </header>
+
+  <main>
+    <section>
+      <h2>API KEYS</h2>
+      <p class="s-note">Stored in <code id="env-path">.env</code>. Saved values are never shown again; leave a field blank to keep the current value.</p>
+      <div id="keys"></div>
+    </section>
+
+    <section>
+      <h2>VOICE</h2>
+      <div class="s-grid">
+        <label>Listening</label>
+        <div class="s-inline">
+          <label class="s-check"><input type="checkbox" id="v-enabled" /> enabled</label>
+          <label class="s-check"><input type="checkbox" id="v-muted" /> muted</label>
+        </div>
+        <label for="v-device">Microphone</label>
+        <select id="v-device"></select>
+        <label for="v-wake">Wake words</label>
+        <input id="v-wake" type="text" placeholder="jarvis" />
+        <label for="v-followup">Follow-up window (s)</label>
+        <input id="v-followup" type="number" min="0" max="60" />
+        <label for="v-stt">Speech model</label>
+        <select id="v-stt">
+          <option value="tiny.en">tiny.en - fastest</option>
+          <option value="base.en">base.en - balanced</option>
+          <option value="small.en">small.en - most accurate, slower</option>
+        </select>
+        <label for="v-tts">Voice output</label>
+        <select id="v-tts">
+          <option value="auto">ElevenLabs if key set, else Piper</option>
+          <option value="piper">Piper only (offline)</option>
+        </select>
+        <label for="v-vad">Speech sensitivity</label>
+        <input id="v-vad" type="range" min="0.2" max="0.8" step="0.05" />
+      </div>
+      <p class="s-note">Changing the microphone, speech model or enabled state applies on the next launch.</p>
+      <div class="btn-row">
+        <button class="hud-btn" id="v-test">TEST VOICE</button>
+        <button class="hud-btn" id="v-reset">FORGET CONVERSATION</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>AI</h2>
+      <div class="s-grid">
+        <label for="a-backend">Brain</label>
+        <select id="a-backend">
+          <option value="auto">Auto - Claude subscription if Claude Code is installed, else API key</option>
+          <option value="claude-code">Claude subscription (via Claude Code) - no API cost, tools + web</option>
+          <option value="api">Anthropic API key - pay per use, tools, no web</option>
+        </select>
+        <label for="a-model">Model</label>
+        <select id="a-model">
+          <option value="claude-haiku-5-5">Claude Haiku 5.5 - fastest replies</option>
+          <option value="claude-sonnet-5-5">Claude Sonnet 5.5 - smarter, a bit slower</option>
+          <option value="claude-opus-5-5">Claude Opus 5.5 - most capable, slowest</option>
+        </select>
+        <label for="a-effort">Effort</label>
+        <select id="a-effort">
+          <option value="low">low</option>
+          <option value="medium">medium</option>
+          <option value="high">high</option>
+        </select>
+        <label for="b-time">Morning briefing</label>
+        <input id="b-time" type="time" />
+      </div>
+    </section>
+
+    <section>
+      <h2>APPEARANCE</h2>
+      <div class="s-grid">
+        <label>Accent</label>
+        <div class="s-swatches" id="accents"></div>
+        <label for="t-mode">Mode</label>
+        <select id="t-mode"><option value="dark">dark</option><option value="light">light</option></select>
+        <label>Widgets</label>
+        <div class="s-inline">
+          <label class="s-check"><input type="checkbox" id="w-locked" /> locked</label>
+          <label class="s-check"><input type="checkbox" id="w-hidden" /> hidden</label>
+          <label class="s-check"><input type="checkbox" id="autostart" /> start with Windows</label>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>WIDGETS</h2>
+      <p class="s-note">Each widget is its own window on the desktop. Unlock to drag and resize them.</p>
+      <div id="nodes" class="s-nodes"></div>
+    </section>
+
+    <section class="s-help">
+      <h2>SHORTCUTS</h2>
+      <div><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> type to Jarvis</div>
+      <div><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>J</kbd> show / hide widgets</div>
+      <div><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd> mute / unmute the mic</div>
+      <div>Say <b>"Jarvis, stop"</b> to interrupt a reply.</div>
+    </section>
+  </main>
+
+  <script src="theme.js"></script>
+  <script src="bridge.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "id": "world-clock",
+  "label": "WORLD CLOCK",
+  "collectorFn": "getClocks",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 15000,
+  "defaultSize": { "w": 3, "h": 3 }
+}

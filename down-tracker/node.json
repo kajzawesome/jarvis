@@ -1,0 +1,9 @@
+{
+  "id": "down-tracker",
+  "label": "DOWN TRACKER",
+  "collectorFn": "getStatus",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 60000,
+  "defaultSize": { "w": 4, "h": 6 }
+}

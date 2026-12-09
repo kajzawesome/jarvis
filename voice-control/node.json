@@ -1,0 +1,9 @@
+{
+  "id": "voice-control",
+  "label": "VOICE CONTROL",
+  "collectorFn": "getStatus",
+  "collectorArgs": [],
+  "widget": "./widget.js",
+  "refreshMs": 0,
+  "defaultSize": { "w": 4, "h": 6 }
+}

@@ -1,0 +1,1132 @@
+:root {
+  --bg: #020403;
+  --bg-panel: rgba(4, 14, 9, 0.82);
+  --bg-panel-solid: #05130b;
+  --green: #00ff9c;
+  --green-dim: #0a5c38;
+  --green-faint: #063321;
+  /* Comma-separated R,G,B of --green, kept in sync by applyTheme() in
+     app.js - needed anywhere an rgba() with a variable alpha is used
+     (rgba() can't take a hex + separate alpha, only r/g/b/a components),
+     which is how the ambient background below stays theme-aware instead
+     of staying hardcoded green regardless of the selected theme. */
+  --green-rgb: 0, 255, 156;
+  --white: #eafff2;
+  --red: #ff3b3b;
+  --glow: 0 0 6px rgba(0, 255, 156, 0.55), 0 0 18px rgba(0, 255, 156, 0.15);
+  --icon-hue-rotate: 0deg;
+  --icon-saturate: 1;
+  --font: 'Cascadia Mono', Consolas, 'Courier New', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--font);
+  overflow: hidden;
+  user-select: none;
+  /* Without this, Chromium renders native form controls (date/time picker
+     icons, checkboxes) in their light-theme variant by default - a dark
+     near-black icon on this app's near-black input backgrounds, which is
+     effectively invisible. This is almost certainly why the add-event
+     modal's date/time pickers looked like "missing sections" - the picker
+     toggle icon was there, just impossible to see or click accurately. */
+  color-scheme: dark;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(var(--green-rgb), 0.025) 0px,
+    rgba(var(--green-rgb), 0.025) 1px,
+    transparent 2px,
+    transparent 3px
+  );
+}
+
+/* ---- ambient background: subtle drifting grid + scan sweep + pulse glow ---- */
+.hud-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hud-bg-grid {
+  position: absolute;
+  inset: -60px;
+  background-image: linear-gradient(rgba(var(--green-rgb), 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--green-rgb), 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  animation: hud-grid-drift 50s linear infinite;
+}
+
+@keyframes hud-grid-drift {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(56px, 56px);
+  }
+}
+
+.hud-bg-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 140px;
+  top: -140px;
+  background: linear-gradient(to bottom, transparent, rgba(var(--green-rgb), 0.05), transparent);
+  animation: hud-scan-sweep 11s ease-in-out infinite;
+}
+
+@keyframes hud-scan-sweep {
+  0% {
+    top: -140px;
+  }
+  55% {
+    top: 100%;
+  }
+  100% {
+    top: 100%;
+  }
+}
+
+.hud-bg-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 70vmax;
+  height: 70vmax;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--green-rgb), 0.07), transparent 65%);
+  animation: hud-glow-pulse 8s ease-in-out infinite;
+}
+
+@keyframes hud-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-bg-grid,
+  .hud-bg-scan,
+  .hud-bg-glow {
+    animation: none;
+  }
+}
+
+/* Same effect as the OS-level prefers-reduced-motion above, but under
+   explicit in-app control (REDUCE MOTION button) rather than tied to a
+   system accessibility setting a laptop owner may not want to change
+   system-wide just to get one app to stop animating. */
+body.reduce-motion .hud-bg-grid,
+body.reduce-motion .hud-bg-scan,
+body.reduce-motion .hud-bg-glow {
+  animation: none;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- topbar ---- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 18px;
+  background: linear-gradient(180deg, var(--bg-panel-solid), var(--bg));
+  border-bottom: 1px solid var(--green-dim);
+  box-shadow: 0 0 14px rgba(var(--green-rgb), 0.12);
+  -webkit-app-region: drag;
+}
+
+.topbar .brand {
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: var(--green);
+  text-shadow: var(--glow);
+  font-size: 15px;
+}
+
+.topbar .clock {
+  color: var(--white);
+  opacity: 0.85;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.topbar .spacer {
+  flex: 1;
+}
+
+.topbar button,
+.topbar select {
+  -webkit-app-region: no-drag;
+  background: transparent;
+  color: var(--green);
+  border: 1px solid var(--green-dim);
+  font-family: var(--font);
+  font-size: 11px;
+  letter-spacing: 1px;
+  padding: 6px 10px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: 0.15s;
+}
+
+.topbar button:hover {
+  background: var(--green-faint);
+  box-shadow: var(--glow);
+}
+
+.topbar button.active {
+  background: var(--green);
+  color: #001a0f;
+  font-weight: 700;
+}
+
+.topbar button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+#delete-layout-btn {
+  color: var(--red);
+  border-color: #5c1010;
+}
+
+#delete-layout-btn:hover:not(:disabled) {
+  background: rgba(255, 60, 60, 0.12);
+  box-shadow: 0 0 10px rgba(255, 60, 60, 0.3);
+}
+
+.win-controls {
+  display: flex;
+  gap: 6px;
+  -webkit-app-region: no-drag;
+}
+
+.win-controls button {
+  width: 26px;
+  padding: 6px 0;
+  text-align: center;
+}
+
+.win-controls .close-btn {
+  color: var(--red);
+  border-color: #5c1010;
+}
+
+/* ---- body layout ---- */
+.body-row {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.palette {
+  width: 190px;
+  flex-shrink: 0;
+  background: var(--bg-panel-solid);
+  border-right: 1px solid var(--green-dim);
+  padding: 12px 10px;
+  overflow-y: auto;
+  display: none;
+}
+
+.palette.visible {
+  display: block;
+}
+
+.palette h3 {
+  color: var(--green);
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin: 4px 0 10px;
+  opacity: 0.8;
+}
+
+.palette-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px dashed var(--green-dim);
+  color: var(--white);
+  font-size: 11px;
+  padding: 10px 8px;
+  margin-bottom: 8px;
+  cursor: grab;
+  letter-spacing: 1px;
+  opacity: 0.9;
+}
+
+.palette-item:hover {
+  border-color: var(--green);
+  box-shadow: var(--glow);
+}
+
+.palette-item.placed {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.palette-item-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-item-remove {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--red);
+  color: var(--red);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.palette-item-remove:hover {
+  background: var(--red);
+  color: #1a0505;
+  opacity: 1;
+}
+
+.grid-wrap {
+  flex: 1;
+  overflow: hidden;
+  padding: 14px;
+}
+
+/* ---- grid items / HUD panels ---- */
+.grid-stack-item-content {
+  background: var(--bg-panel);
+  border: 1px solid var(--green-dim);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 0 24px rgba(var(--green-rgb), 0.04);
+}
+
+/* Live preview while dragging a node in from the palette - shows exactly
+   where it'll land if dropped here, sized to its defaultSize. Green/dashed
+   when the spot is actually empty and on-screen, red when it isn't (drop
+   still works either way - see the drop handler - just falls back to
+   auto-placement instead of landing here). */
+.drag-preview-outline {
+  position: absolute;
+  border: 2px dashed var(--green);
+  border-radius: 2px;
+  background: var(--green-faint);
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.drag-preview-outline.no-fit {
+  border-color: var(--red);
+  background: rgba(255, 59, 59, 0.1);
+}
+
+.grid-stack-item-content::before,
+.grid-stack-item-content::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: var(--green);
+  opacity: 0.8;
+}
+
+.grid-stack-item-content::before {
+  top: 0;
+  left: 0;
+  border-top: 2px solid var(--green);
+  border-left: 2px solid var(--green);
+}
+
+.grid-stack-item-content::after {
+  bottom: 0;
+  right: 0;
+  border-bottom: 2px solid var(--green);
+  border-right: 2px solid var(--green);
+}
+
+.node-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.node-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: linear-gradient(90deg, var(--green-faint), transparent);
+  border-bottom: 1px solid var(--green-dim);
+  font-size: clamp(10px, 2.6cqi, 16px);
+  letter-spacing: 2px;
+  color: var(--green);
+  text-shadow: var(--glow);
+}
+
+.node-panel-move {
+  display: none;
+  background: transparent;
+  color: var(--green);
+  border: 1px solid var(--green-dim);
+  font-family: var(--font);
+  font-size: 10px;
+  margin-left: auto;
+  margin-right: 6px;
+  max-width: 60px;
+}
+
+.edit-mode .node-panel-move {
+  display: inline-block;
+}
+
+.node-panel-toggle {
+  color: var(--green);
+  cursor: pointer;
+  opacity: 0.5;
+  display: none;
+  margin-left: auto;
+  margin-right: 8px;
+  font-size: clamp(10px, 2.2cqi, 14px);
+}
+
+.node-panel-toggle.active {
+  opacity: 1;
+  text-shadow: var(--glow);
+}
+
+.edit-mode .node-panel-toggle {
+  display: inline-block;
+}
+
+.node-panel-close {
+  color: var(--red);
+  cursor: pointer;
+  opacity: 0.7;
+  display: none;
+}
+
+.edit-mode .node-panel-close {
+  display: block;
+}
+
+/* Outside edit mode, a tile with its header toggled off just shows content -
+   the toggle itself only appears in edit mode (see .node-panel-toggle), so
+   there's always a way back in. */
+body:not(.edit-mode) .grid-stack-item[data-header-hidden='true'] .node-panel-head {
+  display: none;
+}
+
+.node-panel-body {
+  container-type: inline-size;
+  container-name: tile;
+  position: relative;
+  flex: 1;
+  padding: 10px 12px;
+  overflow: hidden;
+  font-size: 12px;
+}
+
+.node-empty {
+  opacity: 0.5;
+  font-size: clamp(10px, 2.4cqi, 14px);
+  padding: 10px;
+}
+
+/* ---- widget building blocks ---- */
+.stat-block .row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.row-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(9px, 2.4cqi, 16px);
+  opacity: 0.8;
+  letter-spacing: 1px;
+}
+
+.row-value {
+  width: 64px;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-size: clamp(9px, 2.4cqi, 16px);
+}
+
+.stat-hero {
+  font-size: clamp(16px, 7cqi, 46px);
+  color: var(--green);
+  text-shadow: var(--glow);
+}
+
+.urgent {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.meter {
+  flex: 1;
+  height: 8px;
+  background: var(--green-faint);
+  border: 1px solid var(--green-dim);
+  position: relative;
+}
+
+.meter-fill {
+  height: 100%;
+  background: var(--green);
+  box-shadow: var(--glow);
+}
+
+.sub-heading {
+  margin: 10px 0 4px;
+  font-size: clamp(9px, 2.2cqi, 14px);
+  letter-spacing: 2px;
+  color: var(--green);
+  opacity: 0.75;
+}
+
+.foot-line {
+  font-size: clamp(8px, 2cqi, 13px);
+  opacity: 0.55;
+  margin-top: 2px;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 3px 8px;
+  font-size: clamp(9px, 2.2cqi, 14px);
+  letter-spacing: 1px;
+  border-radius: 2px;
+  margin-bottom: 8px;
+}
+
+.status-online {
+  background: var(--green-faint);
+  color: var(--green);
+  border: 1px solid var(--green);
+}
+
+.status-offline {
+  background: rgba(255, 59, 59, 0.08);
+  color: var(--red);
+  border: 1px solid #5c1010;
+}
+
+.btn-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.hud-btn {
+  background: transparent;
+  color: var(--green);
+  border: 1px solid var(--green-dim);
+  font-family: var(--font);
+  font-size: clamp(9px, 2cqi, 13px);
+  letter-spacing: 1px;
+  padding: 5px 8px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: 0.15s;
+}
+
+.hud-btn:hover:not(:disabled) {
+  background: var(--green-faint);
+  box-shadow: var(--glow);
+}
+
+.hud-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hud-btn.active {
+  background: var(--green);
+  color: #001a0f;
+  font-weight: 700;
+}
+
+/* ---- google-calendar view toggle + week/month schedule views ---- */
+.cal-block {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.cal-view-toggle {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+  flex: none;
+}
+
+.cal-view-btn {
+  background: transparent;
+  color: var(--green);
+  border: 1px solid var(--green-dim);
+  font-family: var(--font);
+  font-size: clamp(8px, 1.8cqi, 11px);
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.cal-view-btn:hover {
+  background: var(--green-faint);
+}
+
+.cal-view-btn.active {
+  background: var(--green);
+  color: #001a0f;
+  font-weight: 700;
+}
+
+.cal-week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  flex: 1;
+  min-height: 0;
+}
+
+.cal-week-day {
+  border: 1px solid var(--green-dim);
+  border-radius: 2px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.cal-week-day:hover {
+  border-color: var(--green);
+  background: var(--green-faint);
+}
+
+.cal-week-day.today {
+  border-color: var(--green);
+  box-shadow: var(--glow);
+}
+
+.cal-week-day-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  margin-bottom: 3px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--green-dim);
+}
+
+.cal-week-day-name {
+  font-size: clamp(7px, 1.6cqi, 10px);
+  opacity: 0.7;
+  letter-spacing: 1px;
+}
+
+.cal-week-day-num {
+  font-size: clamp(10px, 2.6cqi, 16px);
+  color: var(--green);
+}
+
+.cal-week-events {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cal-event-chip {
+  font-size: clamp(6px, 1.5cqi, 9px);
+  background: var(--green-faint);
+  border-radius: 2px;
+  padding: 1px 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-month-label {
+  flex: none;
+  font-size: clamp(9px, 2.2cqi, 14px);
+  color: var(--green);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.cal-month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 2px;
+  flex: 1;
+  min-height: 0;
+}
+
+.cal-month-dow {
+  text-align: center;
+  font-size: clamp(7px, 1.6cqi, 10px);
+  opacity: 0.55;
+  letter-spacing: 1px;
+}
+
+.cal-month-day {
+  position: relative;
+  border: 1px solid var(--green-dim);
+  border-radius: 2px;
+  padding: 2px 4px;
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 0;
+  cursor: pointer;
+}
+
+.cal-month-day:hover {
+  border-color: var(--green);
+  background: var(--green-faint);
+}
+
+.cal-month-day.today {
+  border-color: var(--green);
+  box-shadow: var(--glow);
+}
+
+.cal-month-day.outside {
+  opacity: 0.3;
+}
+
+.cal-month-day-num {
+  font-size: clamp(7px, 1.8cqi, 11px);
+}
+
+.cal-month-day-dot {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  font-size: clamp(6px, 1.4cqi, 9px);
+  color: var(--green);
+  font-weight: 700;
+}
+
+.cal-add-btn {
+  margin-left: auto;
+  font-weight: 700;
+  padding: 3px 10px;
+}
+
+.cal-day-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: none;
+  margin-bottom: 8px;
+}
+
+.cal-day-nav-btn {
+  padding: 2px 10px;
+  font-size: clamp(11px, 2.4cqi, 15px);
+}
+
+.cal-day-label {
+  font-size: clamp(9px, 2.2cqi, 13px);
+  color: var(--green);
+  letter-spacing: 1px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.cal-add-modal-row {
+  display: flex;
+  gap: 8px;
+}
+
+.cal-add-modal-row .jarvis-modal-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.cal-add-modal-allday {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--white);
+  font-size: 12px;
+}
+
+.cal-add-modal-error {
+  color: var(--red);
+  font-size: 11px;
+  min-height: 14px;
+}
+
+.todo-status-btns {
+  display: flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.todo-status-btn {
+  padding: 2px 5px;
+  font-size: clamp(8px, 1.8cqi, 11px);
+  min-width: 18px;
+}
+
+.clip-row {
+  cursor: pointer;
+  padding: 3px 4px;
+  border: 1px solid transparent;
+}
+
+.clip-row:hover {
+  border-color: var(--green-dim);
+  background: var(--green-faint);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 8px;
+}
+
+.chip {
+  border: 1px solid var(--green-dim);
+  font-size: clamp(9px, 2cqi, 13px);
+  padding: 2px 6px;
+  opacity: 0.85;
+}
+
+.link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  grid-auto-rows: minmax(64px, auto);
+  gap: 8px;
+  height: 100%;
+}
+
+.link-tile {
+  position: relative;
+  border: 1px solid var(--green-dim);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  cursor: pointer;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.link-tile:hover {
+  border-color: var(--green);
+  box-shadow: var(--glow);
+  background: var(--green-faint);
+}
+
+.link-tile-remove {
+  display: none;
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #1a0505;
+  border: 1px solid var(--red);
+  color: var(--red);
+  font-size: 11px;
+  line-height: 14px;
+  text-align: center;
+  z-index: 2;
+}
+
+.link-tile-remove:hover {
+  background: var(--red);
+  color: #1a0505;
+}
+
+.edit-mode .link-tile-remove {
+  display: block;
+}
+
+.link-tile-add {
+  border-style: dashed;
+  opacity: 0.7;
+  display: none;
+}
+
+.edit-mode .link-tile-add {
+  display: flex;
+}
+
+.link-tile-add:hover {
+  opacity: 1;
+}
+
+.jarvis-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jarvis-modal {
+  background: var(--bg-panel-solid);
+  border: 1px solid var(--green);
+  box-shadow: var(--glow);
+  padding: 18px;
+  min-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.jarvis-modal-message {
+  color: var(--green);
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.jarvis-modal-input {
+  width: 100%;
+  font-size: 13px;
+  padding: 8px;
+}
+
+.app-picker {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-panel-solid);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  gap: 8px;
+}
+
+.app-picker-search {
+  background: var(--bg);
+  color: var(--white);
+  border: 1px solid var(--green);
+  font-family: var(--font);
+  font-size: 12px;
+  padding: 6px 8px;
+}
+
+.deadline-form {
+  display: none;
+  gap: 4px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.edit-mode .deadline-form {
+  display: flex;
+}
+
+.deadline-form .app-picker-search {
+  flex: 1;
+  min-width: 60px;
+  font-size: clamp(9px, 2cqi, 12px);
+  padding: 4px 6px;
+}
+
+.app-status-select {
+  background: var(--bg);
+  color: var(--green);
+  border: 1px solid var(--green-dim);
+  font-family: var(--font);
+  font-size: clamp(8px, 1.8cqi, 11px);
+  flex-shrink: 0;
+  max-width: 90px;
+}
+
+.app-picker-search:focus {
+  outline: none;
+  box-shadow: var(--glow);
+}
+
+.app-picker-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.app-picker-item {
+  padding: 6px 8px;
+  font-size: 11px;
+  border-bottom: 1px solid var(--green-faint);
+  cursor: pointer;
+}
+
+.app-picker-item:hover {
+  background: var(--green-faint);
+  color: var(--green);
+}
+
+.log-viewer-content {
+  flex: 1;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-size: clamp(9px, 1.8cqi, 13px);
+  color: var(--white);
+  opacity: 0.85;
+  margin: 0;
+}
+
+/* ---- toast notifications ---- */
+.toast-stack {
+  position: fixed;
+  top: 56px;
+  right: 16px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  min-width: 200px;
+  max-width: 280px;
+  background: var(--bg-panel-solid);
+  border: 1px solid var(--green);
+  box-shadow: var(--glow);
+  padding: 10px 12px;
+  animation: toast-in 0.2s ease-out, toast-out 0.4s ease-in 5.6s forwards;
+}
+
+.toast-title {
+  color: var(--green);
+  font-size: 11px;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.toast-body {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes toast-out {
+  to {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+.link-tile-icon {
+  width: clamp(20px, 5cqi, 40px);
+  height: clamp(20px, 5cqi, 40px);
+  flex: none;
+  border: 1px solid var(--green);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green);
+  font-size: clamp(10px, 2.4cqi, 18px);
+}
+
+.link-tile-icon-img {
+  width: clamp(22px, 5.5cqi, 42px);
+  height: clamp(22px, 5.5cqi, 42px);
+  flex: none;
+  object-fit: contain;
+  /* These icons are baked-pixel PNGs, permanently recolored to a green
+     duotone at extraction time (see desktop-links/extract-icon.ps1) - there's
+     no live source to re-recolor on a theme switch. hue-rotate/saturate
+     (set by applyTheme() in app.js) approximate a re-theme by rotating the
+     baked-in green toward whatever accent is active, so these icons don't
+     stay stuck green under every other theme. */
+  filter: hue-rotate(var(--icon-hue-rotate, 0deg)) saturate(var(--icon-saturate, 1))
+    drop-shadow(0 0 4px rgba(var(--green-rgb), 0.5));
+}
+
+.link-tile-label {
+  font-size: clamp(7px, 1.8cqi, 12px);
+  text-align: center;
+  letter-spacing: 0.5px;
+  opacity: 0.85;
+  width: 100%;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+  line-height: 1.2;
+}
